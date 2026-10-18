@@ -46,13 +46,23 @@ class LocalResult:
 class LocalVLMPipeline:
     """Build grids and query a local Ollama vision model."""
 
-    def __init__(self, model: str = "qwen2.5vl:7b", *, base_url: str = "http://localhost:11434") -> None:
+    def __init__(
+        self,
+        model: str = "qwen2.5vl:7b",
+        *,
+        base_url: str = "http://localhost:11434",
+        upscale: float = 1.0,
+    ) -> None:
         self.model = model
         self.base_url = base_url
+        self.upscale = upscale
 
     def run_one(self, image: Image.Image, gt: int, image_name: str = "") -> LocalResult:
         from rotbench.pipeline.grid import build_grid, make_choice_mapping
 
+        if self.upscale != 1.0:
+            w, h = image.size
+            image = image.resize((int(w * self.upscale), int(h * self.upscale)), Image.LANCZOS)
         grid: Grid = build_grid(rotate_image(image, gt), make_choice_mapping())
         expected_correction = (360 - gt) % 360
         correct_letter = grid.mapping.letter_for(expected_correction)

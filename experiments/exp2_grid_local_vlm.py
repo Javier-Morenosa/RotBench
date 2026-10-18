@@ -33,14 +33,16 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=1, help="local inference is serial; >1 rarely helps")
     p.add_argument("--dataset", default="tianyin/RotBench")
     p.add_argument("--base-url", default="http://localhost:11434")
+    p.add_argument("--upscale", type=float, default=1.0,
+                   help="resize factor applied to the source image before building the grid")
     p.add_argument("--out", type=Path, default=Path("results/exp2_grid_local.parquet"))
     args = p.parse_args()
 
     images = get_images(args.dataset, n=args.n_images)
     print(f"{len(images)} images x {len(GT_ANGLES)} rotations x {args.runs} runs = "
-          f"{len(images) * len(GT_ANGLES) * args.runs} requests")
+          f"{len(images) * len(GT_ANGLES) * args.runs} requests (upscale={args.upscale})")
 
-    pipeline = LocalVLMPipeline(model=args.model, base_url=args.base_url)
+    pipeline = LocalVLMPipeline(model=args.model, base_url=args.base_url, upscale=args.upscale)
     results: list[LocalResult] = []
     t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:

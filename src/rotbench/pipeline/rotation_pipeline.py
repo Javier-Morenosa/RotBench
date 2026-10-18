@@ -72,11 +72,13 @@ class RotationPipeline:
         base_url: str = "https://ollama.com",
         api_key: str | None = None,
         seed: int | None = None,
+        upscale: float = 1.0,
     ) -> None:
         self.model = model
         self.base_url = base_url
         self.api_key = api_key
         self.rng = random.Random(seed)
+        self.upscale = upscale
 
     # -- pipeline steps --------------------------------------------------
     def build_task_grid(self, image: Image.Image, seed: int | None = None) -> Grid:
@@ -123,6 +125,9 @@ class RotationPipeline:
         experiments); ``None`` uses the pipeline's shared RNG.
         """
         rotated_in = rotate_image(image, gt)
+        if self.upscale != 1.0:
+            w, h = rotated_in.size
+            rotated_in = rotated_in.resize((int(w * self.upscale), int(h * self.upscale)), Image.LANCZOS)
         if seed is None:
             grid = self.build_task_grid(rotated_in)
         else:
