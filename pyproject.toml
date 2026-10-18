@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rotbench"
+version = "0.1.0"
+description = "Rotation identification benchmark reformulated as A/B/C/D grid choice"
+requires-python = ">=3.10"
+dependencies = [
+    "datasets>=3",
+    "pillow>=10.1",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pygount>=1.8"]
+notebooks = ["pandas", "plotly", "tqdm", "matplotlib"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

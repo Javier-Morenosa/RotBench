@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: rotbench
+Version: 0.1.0
+Summary: Rotation identification benchmark reformulated as A/B/C/D grid choice
+Requires-Python: >=3.10
+Requires-Dist: datasets>=3
+Requires-Dist: pillow>=10.1
+Requires-Dist: numpy>=1.26
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: pygount>=1.8; extra == "dev"
+Provides-Extra: notebooks
+Requires-Dist: pandas; extra == "notebooks"
+Requires-Dist: plotly; extra == "notebooks"
+Requires-Dist: tqdm; extra == "notebooks"
+Requires-Dist: matplotlib; extra == "notebooks"

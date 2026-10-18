@@ -1,0 +1,13 @@
+datasets>=3
+pillow>=10.1
+numpy>=1.26
+
+[dev]
+pytest>=8
+pygount>=1.8
+
+[notebooks]
+pandas
+plotly
+tqdm
+matplotlib
