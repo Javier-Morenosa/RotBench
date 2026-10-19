@@ -80,10 +80,11 @@ def main() -> None:
     p.add_argument("--n-images", type=int, default=50)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--dataset", default="tianyin/RotBench")
+    p.add_argument("--split", default="small", help="small=50 imgs, large=300 imgs")
     p.add_argument("--out", type=Path, default=Path("results/exp1_direct.parquet"))
     args = p.parse_args()
 
-    images = get_images(args.dataset, n=args.n_images)
+    images = get_images(args.dataset, split=args.split, n=args.n_images)
     print(f"{len(images)} images x {len(GT_ANGLES)} rotations x {args.runs} runs = "
           f"{len(images) * len(GT_ANGLES) * args.runs} requests")
 

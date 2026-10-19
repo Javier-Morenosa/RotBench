@@ -35,10 +35,11 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--dataset", default="tianyin/RotBench")
     p.add_argument("--upscale", type=float, default=2.0)
+    p.add_argument("--split", default="small")
     p.add_argument("--out", type=Path, default=Path("results/exp3_grid_clef_up2x.parquet"))
     args = p.parse_args()
 
-    images = get_images(args.dataset, n=args.n_images)
+    images = get_images(args.dataset, split=args.split, n=args.n_images)
     print(f"{len(images)} images x {len(GT_ANGLES)} rotations x {args.runs} runs = "
           f"{len(images) * len(GT_ANGLES) * args.runs} requests (upscale={args.upscale})")
 

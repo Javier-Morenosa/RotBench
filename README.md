@@ -40,18 +40,15 @@ python experiments/exp2_grid_local_vlm.py --model qwen2.5vl:7b --runs 3 --n-imag
 | Grid A/B/C/D, 1x | clef (cloud) | 88% | 90% | 93% | 90% | 90.2% | 92.7% |
 | Grid A/B/C/D, 2x | clef (cloud) | 92% | 90% | 93% | 91% | 91.5% | 94.0% |
 | Grid A/B/C/D, 1x | qwen2.5vl:7b (local) | 55% | 59% | 57% | 50% | 55.2% | 69.3% |
-| Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | **52.3%** | 64.5% |
+| Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | 52.3% | 64.5% |
 | Paper zero-shot | Qwen2.5-VL-7B | 95% | 57% | 3% | 15% | ~42.5% | — |
 
-Same model (clef), same dataset, same metric: the A/B/C/D grid reformulation
-is **+42 points** over direct angle identification. The trick transfers to
-qwen2.5vl-7b but much more weakly (+13 points over the paper's zero-shot).
+## Results (RotBench-LARGE, 300 imgs × 4 rotations × 3 runs)
 
-The upscale hypothesis is **rejected**: doubling input resolution (574 →
-1934 native vision tokens) does not lift qwen (55.2% → 52.3%, within noise).
-The residual 45-48% error on qwen is not pixel scarcity but a strong
-positional bias toward panel D (~70% of picks) that 2x resolution does not
-fix. clef shows almost no such bias (its probabilities are near-uniform
-across letters) — the clef advantage is architectural (decision-tuned),
-not resolution-driven.
+| Condition | Model | 0° | 90° | 180° | 270° | Overall | Soft |
+|---|---|---|---|---|---|---|---|
+| Direct 4-way, 1x | clef (cloud) | 86% | 97% | 53% | 2% | 59.3% | — |
+| Grid A/B/C/D, 1x | clef (cloud) | 98% | 98% | 98% | 97% | **97.6%** | 98.3% |
+
+Δ grid − direct on LARGE: **+38.3 points** (same model, same dataset).
 
