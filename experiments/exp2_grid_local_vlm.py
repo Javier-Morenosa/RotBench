@@ -30,7 +30,8 @@ def main() -> None:
     p.add_argument("--model", default="qwen2.5vl:7b")
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--n-images", type=int, default=50)
-    p.add_argument("--workers", type=int, default=1, help="local inference is serial; >1 rarely helps")
+    p.add_argument("--workers", type=int, default=1,
+                   help="local inference is serial; >1 hangs against the local Ollama queue")
     p.add_argument("--dataset", default="tianyin/RotBench")
     p.add_argument("--base-url", default="http://localhost:11434")
     p.add_argument("--upscale", type=float, default=1.0,

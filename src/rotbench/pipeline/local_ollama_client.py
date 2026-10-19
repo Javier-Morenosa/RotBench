@@ -46,7 +46,7 @@ def chat(
     request = urllib.request.Request(
         f"{base_url.rstrip('/')}/api/chat",
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "User-Agent": "rotbench/0.1"},
         method="POST",
     )
     try:
