@@ -42,6 +42,7 @@ python experiments/exp2_grid_local_vlm.py --model qwen2.5vl:7b --runs 3 --n-imag
 | Grid A/B/C/D, 1x | qwen2.5vl:7b (local) | 55% | 59% | 57% | 50% | 55.2% | 69.3% |
 | Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | 52.3% | 64.5% |
 | Grid 1x + **voting (k=4 permutations)** | qwen2.5vl:7b (local) | 65% | 67% | 71% | 63% | **66.5%** | 76.7% |
+| **Direct 4-way, 1x** | qwen2.5vl:7b (local) | 22% | 100% | 0% | 0% | **30.5%** | — |
 | Paper zero-shot | Qwen2.5-VL-7B | 95% | 57% | 3% | 15% | ~42.5% | — |
 
 ## Results (RotBench-LARGE, 300 imgs × 4 rotations × 3 runs)
@@ -74,3 +75,11 @@ is sharp: when all 4 permutations agree (95 of 600 rows), accuracy reaches
 panel and panel D. This is the same "voting" family the RotBench paper
 uses to lift weaker models — here shown to specifically cancel a
 letter-position prior, not a perceptual deficit.
+
+**Direct-vs-grid transfer, same model, same dataset, same machine:** qwen
+2.5-VL-7B run locally without the grid collapses to **30.5%** overall
+(0% on 180/270, 22% on 0 — the confusion matrix shows the model defaults
+to "90" when uncertain). With the grid it reaches **55.2%**, and with
+voting over permutations **66.5%**. The grid reformulation's value for
+open VLMs is not incremental — it is the difference between chance-level
+and usable.
