@@ -43,6 +43,8 @@ python experiments/exp2_grid_local_vlm.py --model qwen2.5vl:7b --runs 3 --n-imag
 | Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | 52.3% | 64.5% |
 | Grid 1x + **voting (k=4 permutations)** | qwen2.5vl:7b (local) | 65% | 67% | 71% | 63% | **66.5%** | 76.7% |
 | **Direct 4-way, 1x** | qwen2.5vl:7b (local) | 22% | 100% | 0% | 0% | **30.5%** | — |
+| Direct 4-way, 1x | gemma4:31b (cloud) | 100% | 23% | 24% | 51% | 49.5% | — |
+| Grid A/B/C/D, 1x | gemma4:31b (cloud) | 89% | 86% | 87% | 86% | **86.8%** | — |
 | Paper zero-shot | Qwen2.5-VL-7B | 95% | 57% | 3% | 15% | ~42.5% | — |
 
 ## Results (RotBench-LARGE, 300 imgs × 4 rotations × 3 runs)
@@ -83,3 +85,8 @@ to "90" when uncertain). With the grid it reaches **55.2%**, and with
 voting over permutations **66.5%**. The grid reformulation's value for
 open VLMs is not incremental — it is the difference between chance-level
 and usable.
+
+**The pattern replicates across three independently-trained model families:**
+gemma4:31b (cloud, open-weight) shows the same direct → grid jump
+(49.5% → 86.8%, +37 points), confirming that the delta is a property of
+the task reformulation, not of clef's tuning or architecture.
