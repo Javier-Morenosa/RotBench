@@ -40,7 +40,8 @@ python experiments/exp2_grid_local_vlm.py --model qwen2.5vl:7b --runs 3 --n-imag
 | Grid A/B/C/D, 1x | clef (cloud) | 88% | 90% | 93% | 90% | 90.2% | 92.7% |
 | Grid A/B/C/D, 2x | clef (cloud) | 92% | 90% | 93% | 91% | 91.5% | 94.0% |
 | Grid A/B/C/D, 1x | qwen2.5vl:7b (local) | 55% | 59% | 57% | 50% | 55.2% | 69.3% |
-| Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | **52.3%** | 64.5% |
+| Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | 52.3% | 64.5% |
+| Grid 1x + **voting (k=4 permutations)** | qwen2.5vl:7b (local) | 65% | 67% | 71% | 63% | **66.5%** | 76.7% |
 | Paper zero-shot | Qwen2.5-VL-7B | 95% | 57% | 3% | 15% | ~42.5% | — |
 
 ## Results (RotBench-LARGE, 300 imgs × 4 rotations × 3 runs)
@@ -64,3 +65,12 @@ positional bias toward panel D (~70% of picks) that 2x resolution does not
 fix. clef shows almost no such bias (its probabilities are near-uniform
 across letters) — the clef advantage is architectural (decision-tuned),
 not resolution-driven.
+
+**Letter-permutation voting (k=4) cancels most of the positional bias:**
+qwen rises from 55.2% (single grid) to **66.5%** when the same query is
+scored by majority vote over 4 shuffled letter assignments. The diagnostic
+is sharp: when all 4 permutations agree (95 of 600 rows), accuracy reaches
+**98.9%**. Remaining errors concentrate in 2-2 ties between the correct
+panel and panel D. This is the same "voting" family the RotBench paper
+uses to lift weaker models — here shown to specifically cancel a
+letter-position prior, not a perceptual deficit.

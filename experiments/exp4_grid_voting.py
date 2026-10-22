@@ -70,13 +70,22 @@ class VoteRow:
     n_errors: int = 0
 
 
-def query_one(image_b64: str, model: str, base_url: str) -> tuple[str | None, str]:
+def query_one(image_b64: str, model: str, base_url: str) -> tuple[str | None, str, str | None]:
+    """One grid request -> (letter, raw_text, error_str_or_None)."""
     try:
         r = chat(model=model, prompt=LOCAL_QUESTION, images=[image_b64], base_url=base_url)
         text = r.get("message", {}).get("content", "")
-        return parse_choice_letter(text), text
+        return parse_choice_letter(text), text, None
     except Exception as exc:  # noqa: BLE001
-        return None, f"error: {exc}"
+        return None, "", str(exc)
+
+
+def query_one_result(result):
+    """Backwards-compat shim: older call returned (letter, text); new returns (letter, text, error)."""
+    if len(result) == 3:
+        return result
+    letter, text = result
+    return letter, text, None
 
 
 def main() -> None:
@@ -128,9 +137,18 @@ def main() -> None:
         # collect per-row votes
         from collections import defaultdict
         votes: dict[tuple, VoteRow] = defaultdict(lambda: VoteRow("", 0, 0))
+        raw_rows: list[dict] = []
         for fut in tqdm(as_completed(futures), total=len(futures)):
             run, name, gt, perm_idx, mapping, expected_correction = futures[fut]
-            letter, raw_text = fut.result()
+            letter, raw_text, error = query_one_result(fut.result())
+            raw_rows.append({
+                "run": run, "image_name": name, "gt": gt, "perm_idx": perm_idx,
+                "letter": letter or "", "mapping": mapping, "raw_text": raw_text, "error": error,
+            })
+            # checkpoint raw rows every 100 requests so we can resume after a hang
+            if len(raw_rows) % 100 == 0:
+                ckpt = args.out.with_suffix(".raw_partial.parquet")
+                pd.DataFrame(raw_rows).to_parquet(ckpt, index=False)
             key = (run, name, gt)
             row = votes[key]
             row.image_name, row.run, row.gt = name, run, gt
