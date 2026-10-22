@@ -90,3 +90,9 @@ and usable.
 gemma4:31b (cloud, open-weight) shows the same direct → grid jump
 (49.5% → 86.8%, +37 points), confirming that the delta is a property of
 the task reformulation, not of clef's tuning or architecture.
+
+**Layout is not the mechanism:** clef on a flat 1x4 row layout (same panels,
+same letters, same image content per panel, ~582 vision tokens) reaches
+**89.0%** — statistically indistinguishable from the 2x2 layout (90.2%).
+The gain comes from the multiple-choice formulation over candidate
+corrections, not from the 2D arrangement.
