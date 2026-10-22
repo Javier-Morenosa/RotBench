@@ -1,0 +1,153 @@
+% Grid Choice is All You Need — short paper, ACL format.
+% Compile with pdflatex (or lualatex). Requires acl.sty from
+% https://github.com/acl-org/acl-style-files (or use the Overleaf ACL template).
+\documentclass[11pt]{article}
+\usepackage[review]{acl}   % change to [final] for camera-ready
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+
+\title{Grid Choice is All You Need: Reframing Rotation Identification as Multiple-Choice Reveals and Mitigates Positional Bias in MLLMs}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multimodal Large Language Models (MLLMs) systematically fail to identify image rotation when asked directly, with prior work attributing this to a perceptual deficit. We show that rotation identification is largely a \emph{task-framing} artifact: presenting the four candidate corrections simultaneously as an A/B/C/D multiple-choice grid lifts accuracy by 25--42 points across three model families (clef 27B, gemma4 31B, qwen2.5vl 7B) on RotBench. The effect is robust to layout (2$\times$2 vs $1\times$4: 90.2\% vs 89.0\%), input resolution (1$\times$ vs 2$\times$ upscale), and dataset scale (48.5\%$\to$90.2\% on small; 59.3\%$\to$97.6\% on RotBench-large). The grid exposes a strong panel-position bias toward the bottom-right label (D) in open-weight VLMs --- invisible to the RotBench protocol --- which letter-permutation voting cancels ($+11$ points on qwen2.5vl; 98.9\% accuracy when all four permutations agree). Our results reframe spatial reasoning evaluation as a decision problem and establish permutation voting as a lightweight mitigation for letter-position priors in open MLLMs.
+\end{abstract}
+
+\section{Introduction}
+% ~1/3 page
+Multimodal Large Language Models (MLLMs) are increasingly deployed on tasks that require robust spatial reasoning, yet they remain brittle under simple image transformations. \citet{niu2026rotbench} recently introduced \textsc{RotBench}, a 350-image benchmark on which frontier models---including GPT-5 and Gemini-2.5-Pro---fail to reliably identify image rotation, with particular difficulty distinguishing 90\textdegree{} from 270\textdegree. The authors interpret this as a genuine perceptual deficit.
+
+We ask a different question: \emph{is this failure a property of the models, or of the task format?} We reformulate rotation identification as a multiple-choice decision problem in which the model sees all four candidate corrections simultaneously (Figure~\ref{fig:grid}), and show that the picture changes dramatically.
+
+\textbf{Contributions.}
+(1) The A/B/C/D grid reformulation raises accuracy by 25--42 points over direct 4-way identification across three model families spanning proprietary (clef, 27B), open-weight cloud (gemma4, 31B) and local 7B (qwen2.5vl) models.
+(2) The gain is robust: it holds on RotBench-large (+38 points), under a flat 1$\times$4 layout, and at doubled input resolution.
+(3) The grid reveals a strong letter-position bias toward label D in open VLMs; majority voting over $k{=}4$ letter permutations cancels it, reaching 98.9\% accuracy when the four permutations agree.
+
+\section{Related Work}
+% ~1/3 page
+\textbf{Rotation sensitivity in MLLMs.} \citet{niu2026rotbench} show systematic failure of MLLMs on RotBench and explore auxiliary information (captions, depth maps) and chain-of-thought \citep{wang2022selfconsistency} as mitigations; we reframe the task itself instead of the input.
+
+\textbf{Multiple-choice evaluation.} MMBench \citep{liu2023mmbench} and SEED-Bench popularized multiple-choice protocols for MLLMs, but typically present options as text. Our panels are visual.
+
+\textbf{Positional bias.} LLMs are known position-sensitive judges \citep{zheng2023judging,wang2023fair}; we document the equivalent phenomenon in a \emph{visual} multiple-choice task and propose a permutation-voting fix.
+
+\section{Method}
+% ~1/2 page
+\textbf{Task.} Given image $x$ rotated by hidden angle $\theta \in \{0^{\circ}, 90^{\circ}, 180^{\circ}, 270^{\circ}\}$ (counter-clockwise), predict $\theta$. We follow the RotBench protocol \citep{niu2026rotbench}: accuracy per $\theta$, plus a \emph{soft} accuracy grouping upright ($0/180$) and sideways ($90/270$).
+
+\textbf{Direct baseline.} Send the rotated image and ask for $\theta$ in one word.
+
+\textbf{Grid.} Compose the four candidate corrections $x_{(360-\theta')\bmod 360}$ for $\theta' \in \{0,90,180,270\}$, labelled A--D in shuffled order, as a 2$\times$2 composite (Figure~\ref{fig:grid}). Ask which panel is upright; the hidden rotation is recovered as $\hat\theta = (360 - \text{angle}(\text{chosen panel})) \bmod 360$.
+
+\textbf{Layout and resolution ablations.} We test a flat 1$\times$4 row layout and a 2$\times$ LANCZOS upscale of the input image, doubling the composite's native vision tokens (574 $\to$ 1934).
+
+\textbf{Voting debiasing.} Each query is issued $k{=}4$ times with random letter-to-angle assignments; the per-angle votes are aggregated by majority rule.
+
+\textbf{Models.} clef (27B, Ollama Cloud System One decision API); gemma4:31b (cloud chat completion); qwen2.5vl:7b (Ollama, llama.cpp, on an Apple M1 Max). All runs at temperature 0.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/grid_example.pdf}
+    \caption{Example 2$\times$2 grid: rotated input (hidden $\theta{=}90^{\circ}$) with its four candidate corrections labelled A--D. The model picks the upright panel (here B); the ground truth is recovered as $\theta=(360-270)\bmod360=90$.}
+    \label{fig:grid}
+\end{figure}
+
+\section{Experiments}
+% ~1 page with Table 1
+\textbf{Setup.} RotBench-small: 50 images $\times$ 4 rotations $\times$ 3 runs $=600$ queries per cell. For clef we additionally report RotBench-large: 300 images $\times$ 4 rotations $\times$ 3 runs $=3600$ queries.
+
+\subsection{Main results}
+Table~\ref{tab:main} summarizes per-angle and overall accuracy. Three consistent findings:
+
+\emph{(i) The grid lifts every model by 25--42 points.} clef jumps 48.5\%$\to$90.2\%; gemma4 49.5\%$\to$86.8\%; qwen 30.5\%$\to$55.2\%. On RotBench-large, clef jumps 59.3\%$\to$\textbf{97.6\%}.
+
+\emph{(ii) The effect is not a layout or resolution artifact.} clef on a flat 1$\times$4 layout reaches 89.0\% ($-1.2$ vs 2$\times$2). Doubling input tokens changes clef ($+1.3$) and qwen ($-2.9$) within noise.
+
+\emph{(iii) The grid exposes a letter-position bias in open VLMs.} qwen picks label D in 68\% of grid queries regardless of which panel is correct. Majority voting over 4 letter permutations raises qwen from 55.2\% to 66.5\%.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Condition} & \textbf{0\textdegree} & \textbf{90\textdegree} & \textbf{180\textdegree} & \textbf{270\textdegree} & \textbf{Overall} \\
+\midrule
+\multirow{4}{*}{clef 27B}
+  & direct      & 0.62 & 0.90 & 0.38 & 0.04 & 0.49 \\
+  & grid 2$\times$2   & 0.88 & 0.90 & 0.93 & 0.90 & \textbf{0.90} \\
+  & grid 2$\times$2 (2$\times$) & 0.92 & 0.90 & 0.93 & 0.91 & \textbf{0.92} \\
+  & grid 1$\times$4   & 0.91 & 0.87 & 0.88 & 0.90 & 0.89 \\
+\midrule
+\multirow{2}{*}{gemma4 31B}
+  & direct      & 1.00 & 0.23 & 0.24 & 0.51 & 0.49 \\
+  & grid 2$\times$2   & 0.89 & 0.86 & 0.87 & 0.86 & \textbf{0.87} \\
+\midrule
+\multirow{4}{*}{qwen2.5vl 7B}
+  & direct      & 0.22 & 1.00 & 0.00 & 0.00 & 0.30 \\
+  & grid 2$\times$2   & 0.55 & 0.59 & 0.57 & 0.50 & 0.55 \\
+  & grid 2$\times$2 (2$\times$) & 0.53 & 0.52 & 0.57 & 0.47 & 0.52 \\
+  & grid + voting & 0.65 & 0.67 & 0.71 & 0.63 & \textbf{0.67} \\
+\midrule
+Paper zero-shot & -- & 0.95 & 0.57 & 0.03 & 0.15 & 0.43 \\
+\bottomrule
+\end{tabular}
+\caption{Per-angle and overall accuracy on RotBench-small (50 images $\times$ 4 rotations $\times$ 3 runs). The grid reformulation yields a +25 to +42 point lift across model families. Paper zero-shot is \citet{niu2026rotbench}'s zero-shot Qwen2.5-VL-7B reference.}
+\label{tab:main}
+\end{table}
+
+\subsection{Positional bias and voting}
+Figure~\ref{fig:bias} shows the letter-choice distribution. qwen concentrates on D (68\%); clef is near-uniform. Stratifying by vote margin (Table~\ref{tab:voting}): when all four permutations agree, qwen reaches 98.9\% accuracy, matching clef. Errors concentrate in 2--2 ties between the correct panel and the D panel.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/letter_bias.pdf}
+    \caption{Letter-choice distribution per model on the 2$\times$2 grid, RotBench-small (600 queries per model). Open VLMs (qwen) exhibit strong D bias; clef is near-uniform. Dashed line: uniform 25\%.}
+    \label{fig:bias}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Vote margin} & \textbf{Fraction of rows} & \textbf{Accuracy} \\
+\midrule
+4/4 (unanimous) & 15.8\% & \textbf{98.9\%} \\
+3/4             & 30.2\% & 82.3\% \\
+2/4             & 47.8\% & 50.9\% \\
+1/4 (no agreement) & 6.2\% & 27.0\% \\
+\bottomrule
+\end{tabular}
+\caption{qwen2.5vl 7B accuracy stratified by majority-vote margin over $k{=}4$ letter permutations. Unanimous agreement almost always implies the correct answer.}
+\label{tab:voting}
+\end{table}
+
+\section{Analysis}
+% ~1/3 page
+\textbf{Why does the grid help?} We hypothesize that simultaneous presentation converts an ill-posed absolute estimation task into a well-posed comparative decision: the model can rely on canonical visual cues (horizon, gravity, text orientation) to pick the upright panel without computing a numerical angle. This interpretation is consistent with the failure of clef \emph{direct} on 270\textdegree{} (4\%) despite near-perfect grid performance---the model cannot name the angle but can recognize the upright panel.
+
+\textbf{Why do open VLMs still fail?} The D bias is consistent with an RLHF data prior in which the last option is over-represented as the correct answer in multiple-choice training sets \citep{wang2023fair}. This prior is invisible to direct classification (where the failure shows up as a constant 90\textdegree{} prediction) and to the original RotBench protocol. It only becomes visible when the same percept is presented under four label assignments.
+
+\textbf{Limitations.} clef's System One recipe is proprietary; we cannot rule out that part of its lead is training on similar grids. Our voting analysis uses $k{=}4$; larger $k$ may sharpen the diagnostic further. We evaluate only rotation; extension to flips, aspect-ratio changes and affine warps is future work.
+
+\section{Conclusion}
+% ~1/4 page
+A simple task reframing---presenting the four candidate corrections simultaneously as an A/B/C/D grid---lifts rotation identification accuracy by 25 to 42 points across three model families and exposes a previously unreported letter-position bias in open VLMs. Permutation voting cancels the bias and recovers 98.9\% accuracy on unanimous votes. Beyond rotation, the same grid protocol applies to any enumerable transformation: flips, crops, aspect ratios, affine warps. We release code and evaluation data.
+
+\section*{Acknowledgments}
+[Anonymized for review.]
+
+\bibliography{references}
+\bibliographystyle{acl_natbib}
+
+\end{document}
