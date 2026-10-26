@@ -1,6 +1,4 @@
-% Grid Choice is All You Need — short paper, ACL format.
-% Compile with pdflatex (or lualatex). Requires acl.sty from
-% https://github.com/acl-org/acl-style-files (or use the Overleaf ACL template).
+% Grid Choice Reveals and Mitigates Positional Bias in MLLM Rotation Identification
 \documentclass[11pt]{article}
 \usepackage[review]{acl}   % change to [final] for camera-ready
 \usepackage{times}
@@ -11,9 +9,9 @@
 \usepackage{multirow}
 \usepackage{xcolor}
 
-\title{Grid Choice is All You Need: Reframing Rotation Identification as Multiple-Choice Reveals and Mitigates Positional Bias in MLLMs}
+\title{Grid Choice Reveals and Mitigates Positional Bias\\in MLLM Rotation Identification}
 
-\author{Anonymous submission}
+\author{}
 
 \begin{document}
 \maketitle
@@ -58,7 +56,7 @@ We ask a different question: \emph{is this failure a property of the models, or 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{figures/grid_example.pdf}
-    \caption{Example 2$\times$2 grid: rotated input (hidden $\theta{=}90^{\circ}$) with its four candidate corrections labelled A--D. The model picks the upright panel (here B); the ground truth is recovered as $\theta=(360-270)\bmod360=90$.}
+    \caption{Example 2$\times$2 grid for the input rotated by hidden $\theta{=}90^{\circ}$, with its four candidate corrections labelled A--D. The correct answer is the panel that undoes the rotation (here D); the ground truth is recovered as $\hat\theta=(360-270)\bmod360=90$.}
     \label{fig:grid}
 \end{figure}
 
@@ -78,34 +76,36 @@ Table~\ref{tab:main} summarizes per-angle and overall accuracy. Three consistent
 \begin{table}[t]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 \textbf{Model} & \textbf{Condition} & \textbf{0\textdegree} & \textbf{90\textdegree} & \textbf{180\textdegree} & \textbf{270\textdegree} & \textbf{Overall} \\
 \midrule
 \multirow{4}{*}{clef 27B}
-  & direct      & 0.62 & 0.90 & 0.38 & 0.04 & 0.49 \\
-  & grid 2$\times$2   & 0.88 & 0.90 & 0.93 & 0.90 & \textbf{0.90} \\
-  & grid 2$\times$2 (2$\times$) & 0.92 & 0.90 & 0.93 & 0.91 & \textbf{0.92} \\
-  & grid 1$\times$4   & 0.91 & 0.87 & 0.88 & 0.90 & 0.89 \\
+  & direct   & 0.62 & 0.90 & 0.38 & 0.04 & 0.49 \\
+  & grid     & 0.88 & 0.90 & 0.93 & 0.90 & \textbf{0.90} \\
+  & grid +2x & 0.92 & 0.90 & 0.93 & 0.91 & \textbf{0.92} \\
+  & grid 1x4 & 0.91 & 0.87 & 0.88 & 0.90 & 0.89 \\
 \midrule
 \multirow{2}{*}{gemma4 31B}
-  & direct      & 1.00 & 0.23 & 0.24 & 0.51 & 0.49 \\
-  & grid 2$\times$2   & 0.89 & 0.86 & 0.87 & 0.86 & \textbf{0.87} \\
+  & direct & 1.00 & 0.23 & 0.24 & 0.51 & 0.49 \\
+  & grid   & 0.89 & 0.86 & 0.87 & 0.86 & \textbf{0.87} \\
 \midrule
 \multirow{4}{*}{qwen2.5vl 7B}
-  & direct      & 0.22 & 1.00 & 0.00 & 0.00 & 0.30 \\
-  & grid 2$\times$2   & 0.55 & 0.59 & 0.57 & 0.50 & 0.55 \\
-  & grid 2$\times$2 (2$\times$) & 0.53 & 0.52 & 0.57 & 0.47 & 0.52 \\
-  & grid + voting & 0.65 & 0.67 & 0.71 & 0.63 & \textbf{0.67} \\
+  & direct   & 0.22 & 1.00 & 0.00 & 0.00 & 0.30 \\
+  & grid     & 0.55 & 0.59 & 0.57 & 0.50 & 0.55 \\
+  & grid +2x & 0.53 & 0.52 & 0.57 & 0.47 & 0.52 \\
+  & grid + vote & 0.65 & 0.67 & 0.71 & 0.63 & \textbf{0.67} \\
 \midrule
-Paper zero-shot & -- & 0.95 & 0.57 & 0.03 & 0.15 & 0.43 \\
+\multicolumn{2}{@{}l}{Paper zero-shot \citep{niu2026rotbench}} & 0.95 & 0.57 & 0.03 & 0.15 & 0.43 \\
 \bottomrule
 \end{tabular}
-\caption{Per-angle and overall accuracy on RotBench-small (50 images $\times$ 4 rotations $\times$ 3 runs). The grid reformulation yields a +25 to +42 point lift across model families. Paper zero-shot is \citet{niu2026rotbench}'s zero-shot Qwen2.5-VL-7B reference.}
+\caption{Per-angle and overall accuracy on RotBench-small (50 images $\times$ 4 rotations $\times$ 3 runs; 600 queries per cell). The grid reformulation ("grid") yields a +25 to +42 point lift across model families over direct 4-way identification ("direct"). "grid +2x" doubles the composite resolution; "grid 1x4" flattens the panel layout; "grid + vote" applies letter-permutation voting (see \S\ref{sec:voting}).}
 \label{tab:main}
 \end{table}
 
 \subsection{Positional bias and voting}
+\label{sec:voting}
 Figure~\ref{fig:bias} shows the letter-choice distribution. qwen concentrates on D (68\%); clef is near-uniform. Stratifying by vote margin (Table~\ref{tab:voting}): when all four permutations agree, qwen reaches 98.9\% accuracy, matching clef. Errors concentrate in 2--2 ties between the correct panel and the D panel.
 
 \begin{figure}[t]
