@@ -11,7 +11,12 @@ from __future__ import annotations
 import math
 from typing import Mapping, Sequence
 
-ANGLE_GROUPS: dict[int, str] = {0: "upright", 180: "upright", 90: "sideways", 270: "sideways"}
+ANGLE_GROUPS: dict[int, str] = {
+    0: "0/180",
+    180: "0/180",
+    90: "90/270",
+    270: "90/270",
+}
 
 
 def is_correct(row: Mapping) -> bool:
@@ -56,10 +61,22 @@ def overall_accuracy(rows: Sequence[Mapping]) -> float:
 
 
 def soft_accuracy(rows: Sequence[Mapping]) -> float:
-    """Mean soft accuracy (grouped upright vs sideways)."""
+    """Mean soft accuracy over the {0, 180} and {90, 270} angle groups."""
     if not rows:
         return 0.0
     return sum(int(is_correct_soft(row)) for row in rows) / len(rows)
+
+
+def majority_vote(votes: Mapping[int, int]) -> int | None:
+    """Return the modal angle, preserving the insertion order on ties.
+
+    Vote mappings are built in a fixed permutation order.  Keeping the first
+    angle that reaches the modal count makes ties deterministic without using
+    ground truth; callers should document this rule when reporting results.
+    """
+    if not votes:
+        return None
+    return max(votes, key=lambda angle: votes[angle])
 
 
 def expected_calibration_error(

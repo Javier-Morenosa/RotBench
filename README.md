@@ -1,98 +1,125 @@
-# RotBench — grid pipeline
+# RotBench — grid evaluation pipeline
 
-Replication + extension of *RotBench* (Niu et al., EACL 2026, arXiv:2508.13968).
-
-Instead of asking the model how many degrees an image has been rotated,
-we show it a 2x2 grid with the four candidate corrections (A/B/C/D) and
-let it pick the upright one. The hidden rotation is recovered with
-`(-chosen_angle) mod 360`.
+Replication and extension of *RotBench* (Niu et al., EACL 2026). The direct
+protocol asks a model to name the rotation of one image. The grid protocol shows
+four candidate corrections (A/B/C/D) in one composite and asks which panel is
+upright; the hidden rotation is recovered with `(-chosen_correction) mod 360`.
 
 ## Layout
 
-- `src/rotbench/data`      — dataset loading (`tianyin/RotBench`), angle labels
-- `src/rotbench/pipeline` — grid builder, cloud decision client, local VLM client, end-to-end pipeline
-- `src/rotbench/evaluation` — accuracy / soft accuracy / per-angle / ECE (vs ground truth)
-- `experiments/`            — reproducible experiment scripts (direct vs grid, cloud vs local VLM)
-- `tests/`                  — smoke tests for geometry, metrics and scoring
+- `Makefile` — test, regenerate figures, and build both paper packages
+- `src/rotbench/data` — dataset loading (`tianyin/RotBench`) and angle labels
+- `src/rotbench/pipeline` — grid construction, cloud/local clients, full pipeline
+- `src/rotbench/evaluation` — accuracy, soft accuracy and calibration metrics
+- `experiments/` — one script per condition plus `run_paper.sh`
+- `results/` — raw responses and per-condition parquet files used by the paper
+- `paper/` — anonymous review source, figures and bibliography
+- `paper/arxiv/` — signed arXiv source, metadata and build script
+- `paper/submission/` — generated anonymous review package
+- `archive/` — superseded runs not used in the paper
 
 ## Install
 
 ```bash
-pip install -e .[dev]
+pip install -e '.[dev,paper]'
+pytest -q
 ```
 
-`experiments/` scripts that hit Ollama Cloud need `OLLAMA_API_KEY` in the
-environment or `~/.ollama_api_key`. The local-VLM experiments need a running
-Ollama daemon (`ollama serve`) with `qwen2.5vl:7b` pulled.
+Cloud experiments need `OLLAMA_API_KEY` in the environment or
+`~/.ollama_api_key`. Local qwen experiments need Ollama with `qwen2.5vl:7b`.
+Run local vision requests serially (`--workers 1`). Paper builds require
+`tectonic` on `PATH`.
 
-## Experiments
+## Reproduce
 
 ```bash
-python experiments/exp1_direct_baseline.py --model clef --runs 3 --n-images 50   # cloud, direct 4-way
-python experiments/exp2_grid_local_vlm.py --model qwen2.5vl:7b --runs 3 --n-images 50   # local, grid
+PYTHON=python bash experiments/run_paper.sh
 ```
 
-## Results (RotBench-small, 50 imgs × 4 rotations × 3 runs)
+The script runs all conditions, regenerates `results/paper_summary.json` with
+20,000 image-level paired-bootstrap draws, and rebuilds the paper figures.
+Individual commands can also be copied from `experiments/run_paper.sh`.
+For an interrupted Clef 1x4 run, fill only the failed rows with:
 
-| Condition | Model | 0° | 90° | 180° | 270° | Overall | Soft |
-|---|---|---|---|---|---|---|---|
-| Direct 4-way, 1x | clef (cloud) | 62% | 90% | 38% | 4% | 48.5% | — |
-| Grid A/B/C/D, 1x | clef (cloud) | 88% | 90% | 93% | 90% | 90.2% | 92.7% |
-| Grid A/B/C/D, 2x | clef (cloud) | 92% | 90% | 93% | 91% | 91.5% | 94.0% |
-| Grid A/B/C/D, 1x | qwen2.5vl:7b (local) | 55% | 59% | 57% | 50% | 55.2% | 69.3% |
-| Grid A/B/C/D, 2x | qwen2.5vl:7b (local) | 53% | 52% | 57% | 47% | 52.3% | 64.5% |
-| Grid 1x + **voting (k=4 permutations)** | qwen2.5vl:7b (local) | 65% | 67% | 71% | 63% | **66.5%** | 76.7% |
-| **Direct 4-way, 1x** | qwen2.5vl:7b (local) | 22% | 100% | 0% | 0% | **30.5%** | — |
-| Direct 4-way, 1x | gemma4:31b (cloud) | 100% | 23% | 24% | 51% | 49.5% | — |
-| Grid A/B/C/D, 1x | gemma4:31b (cloud) | 89% | 86% | 87% | 86% | **86.8%** | — |
-| Paper zero-shot | Qwen2.5-VL-7B | 95% | 57% | 3% | 15% | ~42.5% | — |
+```bash
+python experiments/exp8b_resume_errors.py \
+  results/exp8a_grid1x4_clef_1x_50x4x3.parquet --layout 1x4 --workers 2
+```
 
-## Results (RotBench-LARGE, 300 imgs × 4 rotations × 3 runs)
+## Build the paper packages
 
-| Condition | Model | 0° | 90° | 180° | 270° | Overall | Soft |
-|---|---|---|---|---|---|---|---|
-| Direct 4-way, 1x | clef (cloud) | 86% | 97% | 53% | 2% | 59.3% | — |
-| Grid A/B/C/D, 1x | clef (cloud) | 98% | 98% | 98% | 97% | **97.6%** | 98.3% |
+```bash
+# Signed arXiv version: paper/main_final.pdf + paper/arxiv/source.zip
+bash paper/arxiv/build.sh
 
-Δ grid − direct on LARGE: **+38.3 points** (same model, same dataset).
+# Anonymous review version: paper/submission/main.pdf + supplementary.zip
+bash paper/build_submission.sh
+```
 
-Same model (clef), same dataset, same metric: the A/B/C/D grid reformulation
-is **+42 points** over direct angle identification (small) and **+38 points**
-on large. The trick transfers to qwen2.5vl-7b but much more weakly (+13
-points over the paper's zero-shot).
+The equivalent Makefile targets are `make arxiv` and `make review`. Run
+`make verify` for tests, the numerical summary, and both packages. `make
+reproduce` reruns the complete experimental pipeline before verification. If
+the intended environment is not active, pass it explicitly, for example
+`make PY=/path/to/venv/bin/python verify`.
 
-The upscale hypothesis is **rejected**: doubling input resolution (574 →
-1934 native vision tokens) does not lift qwen (55.2% → 52.3%, within noise).
-The residual 45-48% error on qwen is not pixel scarcity but a strong
-positional bias toward panel D (~70% of picks) that 2x resolution does not
-fix. clef shows almost no such bias (its probabilities are near-uniform
-across letters) — the clef advantage is architectural (decision-tuned),
-not resolution-driven.
+`paper/main.tex` is the anonymous review source. The signed author copy is
+`paper/arxiv/main.tex`; `paper/arxiv/build.sh` compiles it and creates the
+source archive. The arXiv metadata and endorsement notes live in
+`paper/arxiv/` and are not included in the anonymous review package.
 
-**Letter-permutation voting (k=4) cancels most of the positional bias:**
-qwen rises from 55.2% (single grid) to **66.5%** when the same query is
-scored by majority vote over 4 shuffled letter assignments. The diagnostic
-is sharp: when all 4 permutations agree (95 of 600 rows), accuracy reaches
-**98.9%**. Remaining errors concentrate in 2-2 ties between the correct
-panel and panel D. This is the same "voting" family the RotBench paper
-uses to lift weaker models — here shown to specifically cancel a
-letter-position prior, not a perceptual deficit.
+## Results
 
-**Direct-vs-grid transfer, same model, same dataset, same machine:** qwen
-2.5-VL-7B run locally without the grid collapses to **30.5%** overall
-(0% on 180/270, 22% on 0 — the confusion matrix shows the model defaults
-to "90" when uncertain). With the grid it reaches **55.2%**, and with
-voting over permutations **66.5%**. The grid reformulation's value for
-open VLMs is not incremental — it is the difference between chance-level
-and usable.
+All numbers below come from `results/paper_summary.json`. Each small condition
+has 50 images × 4 rotations × 3 runs = 600 queries; each large condition has
+300 × 4 × 3 = 3,600. The summary script checks stored correctness against the
+saved predictions and refuses to summarize a condition with failed requests.
 
-**The pattern replicates across three independently-trained model families:**
-gemma4:31b (cloud, open-weight) shows the same direct → grid jump
-(49.5% → 86.8%, +37 points), confirming that the delta is a property of
-the task reformulation, not of clef's tuning or architecture.
+| Model | Condition | Input | Soft | Overall |
+|---|---|---:|---:|---:|
+| Clef-27B | direct | 1x | 74.5% | 48.5% |
+| Clef-27B | grid 2x2 | 1x | 93.7% | 90.7% |
+| Clef-27B | grid 2x2 | 2x | 94.0% | 91.5% |
+| Clef-27B | grid 1x4 | 1x | 94.2% | 92.2% |
+| Clef-27B (large) | direct | 1x | 84.3% | 59.3% |
+| Clef-27B (large) | grid 2x2 | 1x | 98.3% | 97.6% |
+| gemma4:31b | direct | 1x | 72.8% | 49.5% |
+| gemma4:31b | grid 2x2 | 1x | 90.7% | 86.8% |
+| qwen2.5vl:7b | direct | 1x | 55.5% | 30.5% |
+| qwen2.5vl:7b | grid 2x2 | 1x | 69.3% | 55.2% |
+| qwen2.5vl:7b | grid 2x2 | 2x | 64.5% | 52.3% |
+| qwen2.5vl:7b | grid + 4-permutation aggregation | 1x | 76.7% | 66.5% |
 
-**Layout is not the mechanism:** clef on a flat 1x4 row layout (same panels,
-same letters, same image content per panel, ~582 vision tokens) reaches
-**89.0%** — statistically indistinguishable from the 2x2 layout (90.2%).
-The gain comes from the multiple-choice formulation over candidate
-corrections, not from the 2D arrangement.
+Paired image-bootstrap 95% intervals for the main direct-to-grid gains:
+
+- Clef-small, 1x: **+42.2 points** [36.5, 47.8]
+- Clef-small, 2x: **+43.0 points** [37.5, 48.5]
+- Clef-large, 1x: **+38.3 points** [36.3, 40.4]
+- gemma4:31b: **+37.3 points** [29.7, 44.8]
+- qwen2.5vl:7b: **+24.7 points** [17.0, 32.2]
+
+The resolution and layout differences are small relative to these gains:
+qwen 2x minus 1x is **-2.8** [-8.3, 2.7], Clef 2x minus 1x is **+0.8**
+[-0.7, 2.7], and Clef 1x4 minus 2x2 at 1x is **+1.5** [-0.3, 3.8].
+
+### Option bias and aggregation
+
+Qwen chooses D in 67.0% of native-resolution grid responses and 72.5% at 2x.
+Across the voting experiment's individual responses, D is chosen 68.5% of the
+time: aggregation does not remove the preference. It maps choices back to
+correction angles and aggregates them. The four-query ensemble reaches 66.5%,
+which is **+12.5 points** [9.7, 15.3] over the mean single-query result from
+the same permutations (54.0%), at four times the query cost. Relative to the
+separate native-resolution grid run, the difference is +11.3 [6.3, 16.3].
+
+The deterministic tie rule gives 66.5%; smallest/largest/uniform-random tie
+alternatives give 65.5%, 65.8%, and 65.9% expected accuracy. Unanimous votes
+occur in 95/600 rows (15.8%) from 27 images and are 94/95 correct (98.9%).
+This is a selective, in-sample result, not an overall accuracy or a validated
+abstention policy.
+
+## Data provenance
+
+The earlier unseeded Clef 1x4 run (89.0%) is archived at
+`archive/unseeded/`. The paper uses the seeded 1x4 run at 92.2%, whose mappings
+are retained and match the other Clef grid conditions. See
+`archive/README.md`.

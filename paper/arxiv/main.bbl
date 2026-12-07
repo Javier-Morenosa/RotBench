@@ -1,0 +1,61 @@
+\begin{thebibliography}{7}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Li et~al.(2024)Li, Wang, Wang, Ge, Ge, and Shan}]{li2023seedbench}
+Bohao Li, Rui Wang, Guangzhi Wang, Yuying Ge, Yixiao Ge, and Ying Shan. 2024.
+\newblock {SEED-Bench}: Benchmarking multimodal {LLM}s with generative
+  comprehension.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}.
+
+\bibitem[{Liu et~al.(2024)Liu, Duan, Zhang, Li, Zhang, Zhao, Yuan, Wang, He,
+  Liu, Chen, and Lin}]{liu2024mmbench}
+Yuan Liu, Haodong Duan, Yuanhan Zhang, Bo~Li, Songyang Zhang, Wangbo Zhao, Yike
+  Yuan, Jiaqi Wang, Conghui He, Ziwei Liu, Kai Chen, and Dahua Lin. 2024.
+\newblock \href {https://doi.org/10.1007/978-3-031-72658-3_13} {{MMBench}: Is
+  your multi-modal model an all-around player?}
+\newblock In \emph{European Conference on Computer Vision}, pages 216--233.
+  Springer.
+
+\bibitem[{Niu et~al.(2026)Niu, Cho, Stengel-Eskin, and
+  Bansal}]{niu2026rotbench}
+Tianyi Niu, Jaemin Cho, Elias Stengel-Eskin, and Mohit Bansal. 2026.
+\newblock \href {https://doi.org/10.18653/v1/2026.eacl-long.259} {{RotBench}:
+  Evaluating multi-modal large language models on identifying image rotation}.
+\newblock In \emph{Proceedings of the 19th Conference of the European Chapter
+  of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages 5546--5569, Rabat, Morocco. Association for Computational Linguistics.
+
+\bibitem[{Turpin et~al.(2023)Turpin, Michael, Perez, and
+  Bowman}]{turpin2023language}
+Miles Turpin, Julian Michael, Ethan Perez, and Samuel~R. Bowman. 2023.
+\newblock Language models don't always say what they think: Unfaithful
+  explanations in chain-of-thought prompting.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36.
+
+\bibitem[{Wang et~al.(2024)Wang, Li, Chen, Cai, Zhu, Lin, Cao, Kong, Liu, Liu,
+  and Sui}]{wang2023fair}
+Peiyi Wang, Lei Li, Liang Chen, Zefan Cai, Dawei Zhu, Binghuai Lin, Yunbo Cao,
+  Lingpeng Kong, Qi~Liu, Tianyu Liu, and Zhifang Sui. 2024.
+\newblock \href {https://doi.org/10.18653/v1/2024.acl-long.511} {Large language
+  models are not fair evaluators}.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 9440--9450,
+  Bangkok, Thailand. Association for Computational Linguistics.
+
+\bibitem[{Wang et~al.(2023)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery,
+  and Zhou}]{wang2023selfconsistency}
+Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc~V. Le, Ed~H. Chi, Sharan Narang,
+  Aakanksha Chowdhery, and Denny Zhou. 2023.
+\newblock \href {https://arxiv.org/abs/2203.11171} {Self-consistency improves
+  chain of thought reasoning in language models}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Zheng et~al.(2023)Zheng, Chiang, Sheng et~al.}]{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, et~al. 2023.
+\newblock Judging {LLM}-as-a-judge with {MT-Bench} and chatbot arena.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, pages 46595--46623.
+
+\end{thebibliography}

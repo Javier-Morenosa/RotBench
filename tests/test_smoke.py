@@ -12,6 +12,7 @@ from rotbench.evaluation.metrics import (
     expected_calibration_error,
     is_correct,
     is_correct_soft,
+    majority_vote,
 )
 from rotbench.pipeline.grid import (
     ChoiceMapping,
@@ -87,6 +88,13 @@ def test_ece_uses_ground_truth():
     assert expected_calibration_error(wrong_confident, [0] * 10) == pytest.approx(0.99, abs=1e-2)
     perfect = [{"A": 1.0, "B": 0.0}, {"A": 0.0, "B": 1.0}]
     assert expected_calibration_error(perfect, [1, 1]) == 0.0
+
+
+def test_majority_vote_tie_rule_is_deterministic_and_ground_truth_free():
+    assert majority_vote({}) is None
+    assert majority_vote({90: 2, 270: 2, 0: 1}) == 90
+    assert majority_vote({270: 1, 0: 2, 90: 2}) == 0
+    assert majority_vote({180: 3, 0: 1}) == 180
 
 
 def test_summarize_consistency():

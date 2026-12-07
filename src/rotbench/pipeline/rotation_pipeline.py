@@ -176,7 +176,7 @@ class RotationPipeline:
         expected_correction = (360 - gt) % 360
         correct_letter = grid.mapping.letter_for(expected_correction)
 
-        # Programatically correct the input with the chosen orientation
+        # Programmatically correct the input with the chosen orientation...
         # and evaluate how well it matches the dataset original.
         import numpy as np  # local import to keep module import graph light
 

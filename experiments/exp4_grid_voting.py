@@ -1,8 +1,9 @@
-"""Experiment 4 — positional debiasing via letter-permutation voting.
+"""Experiment 4 — angle aggregation over letter-permuted grids.
 
-Qwen2.5vl-7b collapses to panel D on ~70% of grid picks. Voting over K
-random letter-permutations of the same query should cancel that prior:
-the upright angle is invariant across permutations, only its letter changes.
+Qwen2.5vl-7b often selects panel D, confounding a letter/position prior
+with panel content.  Aggregating over K random letter permutations tests
+whether angle-normalized decisions are more accurate than a single grid.
+Individual choices can remain biased; the aggregation mitigates their effect.
 
 For each (image, gt, run): send the grid K times, once per permutation,
 collect per-angle votes, and score with the angle that got the most votes.
@@ -25,7 +26,7 @@ from tqdm.auto import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from common import GT_ANGLES, aggregate, get_images, overall  # noqa: E402
 
-from rotbench.evaluation.metrics import ANGLE_GROUPS  # noqa: E402
+from rotbench.evaluation.metrics import ANGLE_GROUPS, majority_vote  # noqa: E402
 from rotbench.pipeline.grid import (
     ChoiceMapping,
     build_grid,
@@ -42,9 +43,9 @@ LOCAL_QUESTION = (
     "upright, right-side-up orientation? Reply with exactly one letter."
 )
 
-# 4 cyclic permutations of the 4 angles across A-D (each panel position hosts
-# each angle exactly once across the K=4 permutations). Sufficient to expose
-# a positional prior.
+# Four distinct random mappings are sampled without replacement per row.
+# They are not necessarily balanced: a letter need not host every angle once.
+# The raw mappings are released so this design choice can be audited.
 K_DEFAULT = 4
 
 
@@ -134,9 +135,9 @@ def main() -> None:
                         futures[future] = (run, ex["image_name"], gt, perm_idx, m, expected_correction)
                         meta[(run, ex["image_name"], gt)] = None  # presence marker
 
-        # collect per-row votes
+        # Collect raw responses in completion order; the checkpoint is only for
+        # resuming interrupted runs.
         from collections import defaultdict
-        votes: dict[tuple, VoteRow] = defaultdict(lambda: VoteRow("", 0, 0))
         raw_rows: list[dict] = []
         for fut in tqdm(as_completed(futures), total=len(futures)):
             run, name, gt, perm_idx, mapping, expected_correction = futures[fut]
@@ -145,30 +146,35 @@ def main() -> None:
                 "run": run, "image_name": name, "gt": gt, "perm_idx": perm_idx,
                 "letter": letter or "", "mapping": mapping, "raw_text": raw_text, "error": error,
             })
-            # checkpoint raw rows every 100 requests so we can resume after a hang
             if len(raw_rows) % 100 == 0:
                 ckpt = args.out.with_suffix(".raw_partial.parquet")
                 pd.DataFrame(raw_rows).to_parquet(ckpt, index=False)
-            key = (run, name, gt)
+
+        # Aggregate in a fixed permutation order so tie-breaking does not
+        # depend on network completion order.
+        raw_rows.sort(key=lambda r: (r["run"], r["image_name"], r["gt"], r["perm_idx"]))
+        votes: dict[tuple, VoteRow] = defaultdict(lambda: VoteRow("", 0, 0))
+        for r in raw_rows:
+            key = (r["run"], r["image_name"], r["gt"])
             row = votes[key]
-            row.image_name, row.run, row.gt = name, run, gt
+            row.image_name, row.run, row.gt = key[1], key[0], key[2]
+            letter = r["letter"] or None
             row.letters_picked.append(letter)
-            if letter is None or letter not in mapping:
+            if letter is None or letter not in r["mapping"]:
                 row.n_errors += 1
                 continue
-            angle = mapping[letter]
+            angle = r["mapping"][letter]
             row.votes[angle] = row.votes.get(angle, 0) + 1
 
-        # final scoring by majority vote
         final_rows = []
         for (run, name, gt), row in votes.items():
             expected_correction = (360 - gt) % 360
-            if row.votes:
-                top = Counter(row.votes).most_common(1)[0][0]
-                correct = top == expected_correction
-                correct_soft = ANGLE_GROUPS[top] == ANGLE_GROUPS[expected_correction]
-            else:
-                top, correct, correct_soft = None, False, False
+            top = majority_vote(row.votes)
+            correct = top == expected_correction
+            correct_soft = (
+                top is not None
+                and ANGLE_GROUPS[top] == ANGLE_GROUPS[expected_correction]
+            )
             final_rows.append({
                 "run": run, "image_name": name, "gt": gt,
                 "predicted_angle": top, "correct": correct, "correct_soft": correct_soft,
@@ -177,6 +183,9 @@ def main() -> None:
                 "n_errors": row.n_errors,
             })
 
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    raw_out = args.out.with_name(args.out.stem + "_raw.parquet")
+    pd.DataFrame(raw_rows).to_parquet(raw_out, index=False)
     df = pd.DataFrame(final_rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(args.out, index=False)

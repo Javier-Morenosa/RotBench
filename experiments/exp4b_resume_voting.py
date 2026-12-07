@@ -1,4 +1,4 @@
-"""Resume Exp4 voting from a partial parquet of raw (run, name, gt, perm, letter) rows.
+"""Resume Exp4 from raw responses and recompute deterministic angle aggregation.
 
 Strategy: rerun only the (run, image, gt, perm) tuples that never got a row
 in the partial output, then recompute majority-vote scoring.
@@ -21,7 +21,7 @@ from tqdm.auto import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from common import GT_ANGLES, aggregate, get_images, overall  # noqa: E402
 
-from rotbench.evaluation.metrics import ANGLE_GROUPS  # noqa: E402
+from rotbench.evaluation.metrics import ANGLE_GROUPS, majority_vote  # noqa: E402
 from rotbench.pipeline.grid import ChoiceMapping, build_grid, rotate_image  # noqa: E402
 from rotbench.pipeline.local_ollama_client import chat, encode_pil, parse_choice_letter  # noqa: E402
 
@@ -127,8 +127,9 @@ def main() -> None:
 
     new_df = pd.DataFrame([vars(r) for r in new_rows])
     combined = pd.concat([raw_df, new_df], ignore_index=True)
-    # normalize types for parquet
+    # normalize types and use a stable order for deterministic tie-breaking
     combined["mapping"] = combined["mapping"].apply(lambda m: {str(k): int(v) for k, v in m.items()})
+    combined = combined.sort_values(["run", "image_name", "gt", "perm_idx"]).reset_index(drop=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     combined.to_parquet(args.out, index=False)
     print(f"\nSaved {len(combined)} raw rows ({len(new_df)} new) -> {args.out} ({time.perf_counter()-t0:.0f}s)")
@@ -147,12 +148,9 @@ def main() -> None:
     final = []
     for (run, name, gt), v in votes.items():
         expected = (360 - gt) % 360
-        if v["votes"]:
-            top = v["votes"].most_common(1)[0][0]
-            correct = top == expected
-            soft = ANGLE_GROUPS[top] == ANGLE_GROUPS[expected]
-        else:
-            top, correct, soft = None, False, False
+        top = majority_vote(v["votes"])
+        correct = top == expected
+        soft = top is not None and ANGLE_GROUPS[top] == ANGLE_GROUPS[expected]
         final.append({
             "run": run, "image_name": name, "gt": gt,
             "predicted_angle": top, "correct": correct, "correct_soft": soft,

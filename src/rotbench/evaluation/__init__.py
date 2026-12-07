@@ -8,6 +8,7 @@ from rotbench.evaluation.metrics import (
     expected_calibration_error,
     is_correct,
     is_correct_soft,
+    majority_vote,
     overall_accuracy,
     soft_accuracy,
 )
@@ -19,6 +20,7 @@ __all__ = [
     "expected_calibration_error",
     "is_correct",
     "is_correct_soft",
+    "majority_vote",
     "overall_accuracy",
     "soft_accuracy",
 ]

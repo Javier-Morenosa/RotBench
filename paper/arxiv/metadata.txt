@@ -1,0 +1,14 @@
+Title: Seeing All Options at Once: Grid Reformulation Reveals and Partially Bypasses Positional Bias in MLLM Rotation Identification
+
+Authors: Javier Sánchez Moreno
+
+Suggested primary category: cs.CL
+Suggested secondary category: cs.CV
+
+Comments: 5 pages, 3 figures, 2 tables
+
+Abstract:
+Multimodal large language models (MLLMs) often fail to identify image rotation when asked for an angle directly. We test how much this result depends on the evaluation protocol. A correction grid presents all four candidate rotations in one image and asks the model to select the upright panel. On RotBench-small, this same-model reformulation raises accuracy from 48.5% to 90.7% for Clef-27B, from 49.5% to 86.8% for gemma4:31b, and from 30.5% to 55.2% for qwen2.5vl:7b; Clef-27B rises from 59.3% to 97.6% on RotBench-large. Paired image-level bootstrap intervals exclude zero for every direct-grid comparison. The gain persists under a 1x4 layout and at two input resolutions, although these ablations do not identify the mechanism by themselves. The grid also exposes a strong option bias: qwen2.5vl selects D in 67.0% of native-resolution grid queries. Aggregating four letter-permuted queries reaches 66.5% accuracy, 12.5 points above the mean single-query result from the same permutations, but requires four calls and does not remove the underlying D preference. We report option distributions, paired uncertainty, tie sensitivity, selective results, and inference cost alongside accuracy.
+
+Signed PDF: paper/main_final.pdf
+LaTeX source: paper/arxiv/source.zip

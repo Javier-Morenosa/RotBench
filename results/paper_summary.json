@@ -1,0 +1,392 @@
+{
+  "conditions": {
+    "clef_direct": {
+      "accuracy": 0.485,
+      "api_errors": 0,
+      "file": "exp1_direct_clef_50x4x3.parquet",
+      "images": 50,
+      "kind": "direct",
+      "letter_distribution": null,
+      "per_angle": {
+        "0": 0.62,
+        "180": 0.38,
+        "270": 0.04,
+        "90": 0.9
+      },
+      "queries": 600,
+      "run_mean": 0.48500000000000004,
+      "run_sd": 6.798699777552591e-17,
+      "soft_accuracy": 0.745
+    },
+    "clef_grid_1x": {
+      "accuracy": 0.9066666666666666,
+      "api_errors": 0,
+      "file": "exp3a_grid_clef_1x_50x4x3.parquet",
+      "images": 50,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.23333333333333334,
+        "B": 0.20666666666666667,
+        "C": 0.295,
+        "D": 0.265
+      },
+      "per_angle": {
+        "0": 0.9,
+        "180": 0.9266666666666666,
+        "270": 0.9133333333333333,
+        "90": 0.8866666666666667
+      },
+      "queries": 600,
+      "run_mean": 0.9066666666666667,
+      "run_sd": 0.010408329997330672,
+      "soft_accuracy": 0.9366666666666666
+    },
+    "clef_grid_1x4": {
+      "accuracy": 0.9216666666666666,
+      "api_errors": 0,
+      "file": "exp8a_grid1x4_clef_1x_50x4x3.parquet",
+      "images": 50,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.22833333333333333,
+        "B": 0.24666666666666667,
+        "C": 0.2683333333333333,
+        "D": 0.25666666666666665
+      },
+      "per_angle": {
+        "0": 0.92,
+        "180": 0.9066666666666666,
+        "270": 0.9266666666666666,
+        "90": 0.9333333333333333
+      },
+      "queries": 600,
+      "run_mean": 0.9216666666666667,
+      "run_sd": 0.014433756729740658,
+      "soft_accuracy": 0.9416666666666667
+    },
+    "clef_grid_2x": {
+      "accuracy": 0.915,
+      "api_errors": 0,
+      "file": "exp3_grid_clef_up2x_50x4x3.parquet",
+      "images": 50,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.23833333333333334,
+        "B": 0.20166666666666666,
+        "C": 0.29333333333333333,
+        "D": 0.26666666666666666
+      },
+      "per_angle": {
+        "0": 0.92,
+        "180": 0.9333333333333333,
+        "270": 0.9066666666666666,
+        "90": 0.9
+      },
+      "queries": 600,
+      "run_mean": 0.915,
+      "run_sd": 0.021794494717703387,
+      "soft_accuracy": 0.94
+    },
+    "clef_large_direct": {
+      "accuracy": 0.5933333333333334,
+      "api_errors": 0,
+      "file": "exp5a_direct_clef_large_300x4x3.parquet",
+      "images": 300,
+      "kind": "direct",
+      "letter_distribution": null,
+      "per_angle": {
+        "0": 0.86,
+        "180": 0.5266666666666666,
+        "270": 0.02,
+        "90": 0.9666666666666667
+      },
+      "queries": 3600,
+      "run_mean": 0.5933333333333334,
+      "run_sd": 0.0,
+      "soft_accuracy": 0.8425
+    },
+    "clef_large_grid": {
+      "accuracy": 0.9763888888888889,
+      "api_errors": 0,
+      "file": "exp5b_grid_clef_large_300x4x3.parquet",
+      "images": 300,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.25833333333333336,
+        "B": 0.24666666666666667,
+        "C": 0.2511111111111111,
+        "D": 0.24388888888888888
+      },
+      "per_angle": {
+        "0": 0.9766666666666667,
+        "180": 0.98,
+        "270": 0.9733333333333334,
+        "90": 0.9755555555555555
+      },
+      "queries": 3600,
+      "run_mean": 0.9763888888888889,
+      "run_sd": 0.0019245008972987971,
+      "soft_accuracy": 0.9830555555555556
+    },
+    "gemma_direct": {
+      "accuracy": 0.495,
+      "api_errors": 0,
+      "file": "exp7a_direct_gemma31b_50x4x3.parquet",
+      "images": 50,
+      "kind": "direct",
+      "letter_distribution": null,
+      "per_angle": {
+        "0": 1.0,
+        "180": 0.24,
+        "270": 0.5066666666666667,
+        "90": 0.23333333333333334
+      },
+      "queries": 600,
+      "run_mean": 0.49499999999999994,
+      "run_sd": 0.008660254037844395,
+      "soft_accuracy": 0.7283333333333334
+    },
+    "gemma_grid_1x": {
+      "accuracy": 0.8683333333333333,
+      "api_errors": 0,
+      "file": "exp7b_grid_gemma31b_50x4x3.parquet",
+      "images": 50,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.2683333333333333,
+        "B": 0.32166666666666666,
+        "C": 0.21666666666666667,
+        "D": 0.19333333333333333
+      },
+      "per_angle": {
+        "0": 0.8866666666666667,
+        "180": 0.8666666666666667,
+        "270": 0.86,
+        "90": 0.86
+      },
+      "queries": 600,
+      "run_mean": 0.8683333333333333,
+      "run_sd": 0.010408329997330672,
+      "soft_accuracy": 0.9066666666666666
+    },
+    "qwen_direct": {
+      "accuracy": 0.305,
+      "api_errors": 0,
+      "file": "exp6_direct_qwen_local_50x4x3.parquet",
+      "images": 50,
+      "kind": "direct",
+      "letter_distribution": null,
+      "per_angle": {
+        "0": 0.22,
+        "180": 0.0,
+        "270": 0.0,
+        "90": 1.0
+      },
+      "queries": 600,
+      "run_mean": 0.305,
+      "run_sd": 0.0,
+      "soft_accuracy": 0.555
+    },
+    "qwen_grid_1x": {
+      "accuracy": 0.5516666666666666,
+      "api_errors": 0,
+      "file": "exp2_grid_qwen25vl_7b_50x4x3.parquet",
+      "images": 50,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.041666666666666664,
+        "B": 0.165,
+        "C": 0.12333333333333334,
+        "D": 0.67
+      },
+      "per_angle": {
+        "0": 0.5466666666666666,
+        "180": 0.5733333333333334,
+        "270": 0.5,
+        "90": 0.5866666666666667
+      },
+      "queries": 600,
+      "run_mean": 0.5516666666666666,
+      "run_sd": 0.023629078131263023,
+      "soft_accuracy": 0.6933333333333334
+    },
+    "qwen_grid_2x": {
+      "accuracy": 0.5233333333333333,
+      "api_errors": 0,
+      "file": "exp2b_grid_qwen25vl_7b_up2x_50x4x3.parquet",
+      "images": 50,
+      "kind": "grid",
+      "letter_distribution": {
+        "A": 0.02666666666666667,
+        "B": 0.125,
+        "C": 0.12333333333333334,
+        "D": 0.725
+      },
+      "per_angle": {
+        "0": 0.5266666666666666,
+        "180": 0.5733333333333334,
+        "270": 0.47333333333333333,
+        "90": 0.52
+      },
+      "queries": 600,
+      "run_mean": 0.5233333333333333,
+      "run_sd": 0.02362907813126306,
+      "soft_accuracy": 0.645
+    },
+    "qwen_vote": {
+      "accuracy": 0.665,
+      "api_errors": 0,
+      "file": "exp4_grid_qwen_voting_50x4x3x4.parquet",
+      "images": 50,
+      "kind": "vote",
+      "letter_distribution": null,
+      "per_angle": {
+        "0": 0.6466666666666666,
+        "180": 0.7066666666666667,
+        "270": 0.6333333333333333,
+        "90": 0.6733333333333333
+      },
+      "queries": 600,
+      "run_mean": 0.665,
+      "run_sd": 0.03278719262150998,
+      "soft_accuracy": 0.7666666666666667
+    }
+  },
+  "paired_deltas": {
+    "clef large: grid - direct": {
+      "cells": 1200,
+      "ci95_high": 0.4036111111111111,
+      "ci95_low": 0.3630555555555555,
+      "delta": 0.38305555555555554,
+      "images": 300
+    },
+    "clef small: grid 1x - direct": {
+      "cells": 200,
+      "ci95_high": 0.4783333333333333,
+      "ci95_low": 0.365,
+      "delta": 0.42166666666666663,
+      "images": 50
+    },
+    "clef small: grid 2x - direct": {
+      "cells": 200,
+      "ci95_high": 0.485,
+      "ci95_low": 0.375,
+      "delta": 0.43,
+      "images": 50
+    },
+    "clef: 1x4 - 2x2 at 1x": {
+      "cells": 200,
+      "ci95_high": 0.03833333333333333,
+      "ci95_low": -0.0033333333333333344,
+      "delta": 0.015,
+      "images": 50
+    },
+    "clef: 2x2 at 2x - 2x2 at 1x": {
+      "cells": 200,
+      "ci95_high": 0.02666666666666667,
+      "ci95_low": -0.006666666666666667,
+      "delta": 0.008333333333333335,
+      "images": 50
+    },
+    "gemma: grid - direct": {
+      "cells": 200,
+      "ci95_high": 0.44833333333333336,
+      "ci95_low": 0.296625,
+      "delta": 0.37333333333333335,
+      "images": 50
+    },
+    "qwen: 4-perm ensemble - grid 1x": {
+      "cells": 200,
+      "ci95_high": 0.16333333333333336,
+      "ci95_low": 0.06333333333333334,
+      "delta": 0.11333333333333336,
+      "images": 50
+    },
+    "qwen: grid - direct": {
+      "cells": 200,
+      "ci95_high": 0.3216666666666667,
+      "ci95_low": 0.16999999999999996,
+      "delta": 0.24666666666666665,
+      "images": 50
+    },
+    "qwen: grid 2x - grid 1x": {
+      "cells": 200,
+      "ci95_high": 0.026708333333329698,
+      "ci95_low": -0.08333333333333334,
+      "delta": -0.02833333333333334,
+      "images": 50
+    }
+  },
+  "protocol": {
+    "bootstrap_seed": 20261207,
+    "independent_unit": "image",
+    "interval": "percentile 95%",
+    "paired_bootstrap_resamples": 20000
+  },
+  "voting": {
+    "accuracy_excluding_no_agreement": 0.6909413854351687,
+    "ensemble_accuracy": 0.665,
+    "ensemble_minus_single": {
+      "ci95_high": 0.15167708333333244,
+      "ci95_low": 0.09708333333333333,
+      "delta": 0.12458333333333332,
+      "images": 50
+    },
+    "no_agreement_accuracy": 0.2702702702702703,
+    "no_agreement_n": 37,
+    "raw_queries": 2400,
+    "single_accuracy_by_permutation": {
+      "0": 0.5683333333333334,
+      "1": 0.5283333333333333,
+      "2": 0.53,
+      "3": 0.535
+    },
+    "single_query_accuracy": 0.5404166666666667,
+    "single_query_d_fraction": 0.6845833333333333,
+    "tie_sensitivity": {
+      "first_modal_angle": 0.665,
+      "largest_modal_angle": 0.6583333333333333,
+      "smallest_modal_angle": 0.655,
+      "uniform_random_tie_expectation": 0.65875
+    },
+    "unanimous_accuracy": 0.9894736842105263,
+    "unanimous_n": 95,
+    "vote_patterns": [
+      {
+        "accuracy": 0.9894736842105263,
+        "fraction": 0.15833333333333333,
+        "images": 27,
+        "n": 95,
+        "pattern": "4"
+      },
+      {
+        "accuracy": 0.8232044198895028,
+        "fraction": 0.3016666666666667,
+        "images": 48,
+        "n": 181,
+        "pattern": "3-1"
+      },
+      {
+        "accuracy": 0.44776119402985076,
+        "fraction": 0.11166666666666666,
+        "images": 35,
+        "n": 67,
+        "pattern": "2-2"
+      },
+      {
+        "accuracy": 0.5272727272727272,
+        "fraction": 0.36666666666666664,
+        "images": 46,
+        "n": 220,
+        "pattern": "2-1-1"
+      },
+      {
+        "accuracy": 0.2702702702702703,
+        "fraction": 0.06166666666666667,
+        "images": 20,
+        "n": 37,
+        "pattern": "1-1-1-1"
+      }
+    ]
+  }
+}

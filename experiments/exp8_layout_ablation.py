@@ -13,6 +13,7 @@ import base64
 import io
 import json
 import os
+import random
 import sys
 import time
 import urllib.request
@@ -48,6 +49,7 @@ class Row:
     run: int
     gt: int
     layout: str           # "2x2" or "1x4"
+    mapping: dict         # letter -> correction angle, retained for auditing
     pred_letter: str | None
     predicted_angle: int | None
     correct: bool
@@ -85,9 +87,9 @@ def query_systemone(model: str, image_b64: str, api_key: str) -> dict:
         return json.loads(resp.read().decode())
 
 
-def run_one(image, gt, run, layout, model, api_key) -> Row:
+def run_one(image, gt, run, layout, model, api_key, seed) -> Row:
     rotated = rotate_image(image, gt)
-    mapping = make_choice_mapping()
+    mapping = make_choice_mapping(random.Random(seed))
     grid = (build_grid if layout == "2x2" else build_grid_horizontal)(rotated, mapping)
     expected_correction = (360 - gt) % 360
     correct_letter = mapping.letter_for(expected_correction)
@@ -98,6 +100,7 @@ def run_one(image, gt, run, layout, model, api_key) -> Row:
         probs = {str(k): float(v) for k, v in ans.get("probabilities", {}).items()}
         return Row(
             image_name="", run=run, gt=gt, layout=layout,
+            mapping=dict(mapping.mapping),
             pred_letter=letter,
             predicted_angle=mapping.angle_for(letter) if letter in mapping.mapping else None,
             correct=(letter == correct_letter),
@@ -107,8 +110,9 @@ def run_one(image, gt, run, layout, model, api_key) -> Row:
     except Exception as exc:
         return Row(
             image_name="", run=run, gt=gt, layout=layout,
-            pred_letter=None, predicted_angle=None, correct=False,
-            confidence=0.0, probabilities={}, raw_text="", error=str(exc),
+            mapping=dict(mapping.mapping),
+            pred_letter=None, predicted_angle=None,
+            correct=False, confidence=0.0, probabilities={}, raw_text="", error=str(exc),
         )
 
 
@@ -117,6 +121,8 @@ def main() -> None:
     p.add_argument("--model", default="clef")
     p.add_argument("--layout", choices=["2x2", "1x4"], required=True)
     p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--run-offset", type=int, default=0,
+                   help="first run index; useful for splitting a long run into resumable chunks")
     p.add_argument("--n-images", type=int, default=50)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--dataset", default="tianyin/RotBench")
@@ -133,10 +139,12 @@ def main() -> None:
     t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {}
-        for run in range(args.runs):
-            for ex in images:
+        for run in range(args.run_offset, args.run_offset + args.runs):
+            for i, ex in enumerate(images):
                 for gt in GT_ANGLES:
-                    fut = pool.submit(run_one, ex["image"], gt, run, args.layout, args.model, key)
+                    seed = run * 10_000 + i * 4 + gt
+                    fut = pool.submit(run_one, ex["image"], gt, run, args.layout,
+                                     args.model, key, seed)
                     futures[fut] = (run, ex["image_name"], gt)
         for fut in tqdm(as_completed(futures), total=len(futures)):
             run, name, gt = futures[fut]

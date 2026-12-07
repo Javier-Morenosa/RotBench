@@ -1,8 +1,11 @@
 __pycache__/
 *.pyc
+.pytest_cache/
+.DS_Store
 *.egg-info/
 .venv/
 venv/
-results/*.parquet
 .ipynb_checkpoints/
-.DS_Store
+results/*.raw_partial.parquet
+paper/arxiv/main.aux
+paper/arxiv/main.out

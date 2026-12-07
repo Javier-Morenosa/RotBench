@@ -31,6 +31,8 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="clef")
     p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--run-offset", type=int, default=0,
+                   help="first run index; useful for splitting a long run into resumable chunks")
     p.add_argument("--n-images", type=int, default=50)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--dataset", default="tianyin/RotBench")
@@ -48,7 +50,7 @@ def main() -> None:
     t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {}
-        for run in range(args.runs):
+        for run in range(args.run_offset, args.run_offset + args.runs):
             for i, ex in enumerate(images):
                 for gt in GT_ANGLES:
                     seed = run * 10_000 + i * 4 + gt
