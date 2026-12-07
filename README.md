@@ -5,6 +5,24 @@ protocol asks a model to name the rotation of one image. The grid protocol shows
 four candidate corrections (A/B/C/D) in one composite and asks which panel is
 upright; the hidden rotation is recovered with `(-chosen_correction) mod 360`.
 
+## Paper and headline results
+
+The signed manuscript is [`paper/main_final.pdf`](paper/main_final.pdf).
+Direct-to-grid accuracy changes are positive in every tested configuration:
+
+| Model / split | Direct | Grid | Paired change |
+|---|---:|---:|---:|
+| Clef-27B, small, 1x | 48.5% | 90.7% | +42.2 points |
+| Clef-27B, small, 2x | 48.5% | 91.5% | +43.0 points |
+| Clef-27B, large, 1x | 59.3% | 97.6% | +38.3 points |
+| gemma4:31b, small, 1x | 49.5% | 86.8% | +37.3 points |
+| qwen2.5vl:7b, small, 1x | 30.5% | 55.2% | +24.7 points |
+
+All intervals are paired image-level bootstrap 95% intervals and exclude zero.
+The grid also exposes a model-specific option preference: Qwen selects D in
+67.0% of native-resolution grid responses. Four-permutation aggregation reaches
+66.5% overall, at four times the query cost; it does not remove the preference.
+
 ## Layout
 
 - `Makefile` — test, regenerate figures, and build both paper packages
@@ -123,3 +141,8 @@ The earlier unseeded Clef 1x4 run (89.0%) is archived at
 `archive/unseeded/`. The paper uses the seeded 1x4 run at 92.2%, whose mappings
 are retained and match the other Clef grid conditions. See
 `archive/README.md`.
+
+## License
+
+Code is released under the MIT License. The manuscript is distributed under the
+license selected on arXiv.

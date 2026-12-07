@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software or the associated evaluation protocol, please cite it.
+title: "RotBench: correction-grid evaluation for MLLM rotation identification"
+authors:
+  - family-names: Sánchez Moreno
+    given-names: Javier
+url: https://github.com/Javier-Morenosa/RotBench
+repository-code: https://github.com/Javier-Morenosa/RotBench
+license: MIT
+year: 2026
