@@ -4,6 +4,12 @@ Replication and extension of *RotBench* (Niu et al., EACL 2026). The direct
 protocol asks a model to name the rotation of one image. The grid protocol shows
 four candidate corrections (A/B/C/D) in one composite and asks which panel is
 upright; the hidden rotation is recovered with `(-chosen_correction) mod 360`.
+The grid is an inference-time visual scaffold: it changes the measured task
+without changing the model. The design builds on RotBench's Rotation Grid and
+Normalized Rotation Voting; this repository focuses on controlled same-model
+measurement, option-bias analysis and reproducibility.
+
+For a didactic walkthrough, see [`paper/PAPER_STORY.md`](paper/PAPER_STORY.md).
 
 ## Paper and headline results
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rotbench"
 version = "0.1.0"
-description = "Rotation identification benchmark reformulated as A/B/C/D grid choice"
+description = "Evaluation of inference-time visual scaffolds for MLLM rotation identification"
 requires-python = ">=3.10"
 dependencies = [
     "datasets>=3",
